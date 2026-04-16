@@ -80,3 +80,86 @@ is accessible for the demo — it should not exist only on one laptop.
 | `farkle-rules.md` | Complete Farkle rules, scoring table, and examples |
 | `challenge.md` | Required features, stretch goals, and Cursor tips |
 | `.gitignore` | Standard Python ignores |
+
+## How to Run
+
+Requires **Python 3.10+**. The entire game runs inside a desktop window — no
+terminal interaction once it launches.
+
+### 1. Clone and enter the repo
+
+```bash
+git clone https://github.com/nickmccollum/hackathon1.git
+cd hackathon1
+```
+
+### 2. Create and activate a virtual environment
+
+**macOS / Linux**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+**Windows (PowerShell)**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+You should see `(.venv)` at the start of your prompt. To leave the venv later,
+run `deactivate`.
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+This installs [`pywebview`](https://pywebview.flowrl.com/) plus a pip-only Qt
+backend (`PyQt6` + `PyQt6-WebEngine` + `qtpy`) so the game's desktop window
+works cross-platform without any system packages. On Linux you can instead
+install `PyGObject` + WebKitGTK if you prefer the GTK backend — see the
+[pywebview install guide](https://pywebview.flowrl.com/guide/installation.html).
+
+The 3D scene (rounded-edge pipped dice, physics-based bouncing, click
+selection, procedural sound effects) is fetched from CDN on first run — an
+internet connection is needed the first time you launch. Specifically it uses
+[three.js](https://threejs.org/) for rendering and
+[cannon-es](https://pmndrs.github.io/cannon-es/) for physics.
+
+### 4. Run the game
+
+From the repo root, with the venv activated:
+
+```bash
+python -m farkle            # default: you vs. 1 AI
+python -m farkle -o 2       # you vs. 2 AI opponents
+python -m farkle -o 0       # solo practice (no AI)
+python -m farkle --seed 42  # reproducible dice rolls
+python -m farkle --help     # all options
+```
+
+Set `FARKLE_DEBUG=1` to launch the window with the webview devtools enabled
+(handy if you want to peek at the rendering or inspect messages).
+
+### How to play
+
+- Click **Start game** on the title screen (optionally change the number of AI
+  opponents first).
+- On your turn, press **Roll**. Dice tumble across the felt and settle.
+- **Click the dice** you want to keep — selected dice glow blue. Only valid
+  scoring combinations can be kept; the info strip shows the running points
+  for your selection.
+- Press **Keep selected** to lock those dice in, then either **Bank** to cash
+  your turn total or **Roll** to push your luck with the remaining dice.
+- All six dice score in one turn ("hot dice")? The dice rearm and you roll all
+  six again.
+- No scoring dice on a roll? That's a **bust** — you lose the turn's points.
+- First player to **2,000** points wins. Full rules are in
+  [`farkle-rules.md`](farkle-rules.md).
+
+Use the **Mute sounds** checkbox in the sidebar to silence the clacks and
+chimes.
