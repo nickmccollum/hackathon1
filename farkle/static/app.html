@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Farkle</title>
+  <link rel="stylesheet" href="app.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+      "cannon-es": "https://esm.sh/cannon-es@0.20.0"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <main id="stage">
+      <canvas id="scene"></canvas>
+
+      <div id="status-banner" class="banner hidden"></div>
+
+      <div id="action-bar" class="bar hidden">
+        <button id="btn-roll" class="primary" disabled>Roll</button>
+        <button id="btn-keep" class="primary" disabled>Keep selected (0)</button>
+        <button id="btn-bank" disabled>Bank</button>
+        <div id="selection-info" class="info"></div>
+      </div>
+    </main>
+
+    <aside id="sidebar">
+      <header>
+        <h1>Farkle</h1>
+        <p class="subtitle">First to <span id="target-score">2000</span> points</p>
+      </header>
+
+      <section id="scoreboard">
+        <h2>Scoreboard</h2>
+        <ol id="players-list"></ol>
+      </section>
+
+      <section id="turn-panel">
+        <h2>Current turn</h2>
+        <div class="kv"><span>Player</span><strong id="current-player">—</strong></div>
+        <div class="kv"><span>Turn total</span><strong id="turn-total">0</strong></div>
+        <div class="kv"><span>Dice left</span><strong id="dice-left">6</strong></div>
+      </section>
+
+      <section id="legend">
+        <h2>Quick reference</h2>
+        <ul class="compact">
+          <li>Click dice to select; kept dice must all score.</li>
+          <li>Single <b>1</b> = 100 &middot; single <b>5</b> = 50</li>
+          <li>Three of a kind = face &times; 100 (three 1s = 1000)</li>
+          <li>4/5/6 of a kind = 1000 / 2000 / 3000</li>
+          <li>Three pair = 1500 &middot; Run 1-6 = 2500</li>
+          <li>Hot dice: score all 6 &rarr; roll again</li>
+          <li>No scoring dice = <b>bust</b> (lose turn points)</li>
+        </ul>
+      </section>
+
+      <footer>
+        <button id="btn-new-game">New game</button>
+        <label class="mute-toggle">
+          <input type="checkbox" id="mute" />
+          Mute sounds
+        </label>
+      </footer>
+    </aside>
+
+    <div id="intro" class="overlay">
+      <div class="card">
+        <h1>Farkle</h1>
+        <p>Six dice, push your luck. First player to <b>2000</b> wins.</p>
+        <label class="field">
+          <span>AI opponents</span>
+          <input id="intro-opponents" type="number" min="0" max="5" value="1" />
+        </label>
+        <button id="intro-start" class="primary large">Start game</button>
+        <p class="tip">Click dice to select them for keeping. Kept dice must form a valid scoring combination.</p>
+      </div>
+    </div>
+
+    <div id="winner" class="overlay hidden">
+      <div class="card">
+        <h1 id="winner-title">Winner!</h1>
+        <p id="winner-detail"></p>
+        <button id="winner-restart" class="primary large">Play again</button>
+      </div>
+    </div>
+
+    <div id="js-error" class="hidden"></div>
+  </div>
+
+  <script>
+    window.addEventListener('error', (e) => {
+      const el = document.getElementById('js-error');
+      el.classList.remove('hidden');
+      el.textContent = `[error] ${e.message} @ ${e.filename || '?'}:${e.lineno || '?'}`;
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      const el = document.getElementById('js-error');
+      el.classList.remove('hidden');
+      el.textContent = `[promise] ${(e.reason && e.reason.stack) || e.reason}`;
+    });
+  </script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
